@@ -1,0 +1,36 @@
+*.iml
+.gradle
+/local.properties
+/.idea
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# Kotlin build artifacts
+**/*.class
+**/*.jar
+**/*.apk
+**/*.aab
+**/*.ap_
+
+# Module build dirs
+app/build/
+core/*/build/
+feature/*/build/
+
+# Keystore files (never commit)
+*.jks
+*.keystore
+
+# Google services (add your own, do not commit)
+google-services.json
+
+# Project exclude paths
+/app/
+/core/
+/docs/
+/feature/
+/gradle/
