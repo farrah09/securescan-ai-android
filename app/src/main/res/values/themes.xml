@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Bridge theme that satisfies the manifest requirement.
+        The actual Material 3 theme is applied in Compose via SecureScanTheme
+        defined in core:designsystem.
+    -->
+    <style name="Theme.SecureScan" parent="android:Theme.Material.NoActionBar" />
+</resources>

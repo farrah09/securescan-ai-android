@@ -1,0 +1,138 @@
+# Architecture
+
+SecureScan AI follows Clean Architecture organized into a multi-module Gradle project. Each layer has a single responsibility and dependencies only point inward.
+
+---
+
+## Layer Diagram
+
+```
+┌──────────────────────────────────────────────────────────┐
+│                          app                             │
+│          (Hilt wiring, NavHost, Application)             │
+└───────────────────────┬──────────────────────────────────┘
+                        │
+       ┌────────────────┼──────────────────────┐
+       ▼                ▼                      ▼
+ feature:scan    feature:summary         feature:history
+ feature:settings
+ (MVI ViewModels + Compose screens)
+       │
+       └────────────────────────────────────────┐
+                                                ▼
+                                         core:domain
+                                  (use cases, interfaces)
+                                                │
+                         ┌──────────────────────┤
+                         ▼                      ▼
+                     core:data              core:model
+                (repo implementations)   (domain data classes)
+                         │
+              ┌──────────┴──────────┐
+              ▼                     ▼
+        core:database          core:network
+          (Room)                (placeholder)
+
+                    core:designsystem
+              (theme, shared Composables — depended on by feature:*)
+```
+
+---
+
+## Module Responsibilities
+
+| Module | Plugin | Owns |
+|---|---|---|
+| `app` | `android.application` | `MainActivity`, `SecureScanApplication`, `NavHost`, Hilt app-level modules |
+| `core:designsystem` | `android.library` + Compose | `SecureScanTheme`, color tokens, `RiskScoreBadge`, `SeverityChip`, shared Composables |
+| `core:model` | `kotlin.jvm` | All domain-facing data classes: `ScanResult`, `Report`, `RiskLevel`, `DetectedIssue`, `RecommendedFix` |
+| `core:domain` | `kotlin.jvm` | Use case interfaces and implementations: `AnalyzeScanUseCase`, `SaveReportUseCase`, `GetReportHistoryUseCase` |
+| `core:data` | `android.library` | Repository implementations, DataStore (user preferences), Hilt `@Module` DI bindings |
+| `core:database` | `android.library` | Room entities, DAOs, `ReportDatabase`, type converters |
+| `core:network` | `android.library` | Placeholder — Retrofit/OkHttp client for future AI backend |
+| `feature:scan` | `android.library` + Compose | Paste + analyze screen with MVI |
+| `feature:summary` | `android.library` + Compose | Report detail screen with MVI |
+| `feature:history` | `android.library` + Compose | Saved reports list screen with MVI |
+| `feature:settings` | `android.library` + Compose | Theme toggle, preferences screen with MVI |
+
+---
+
+## MVI Pattern
+
+Each feature defines three sealed contracts:
+
+```kotlin
+// What the UI renders — immutable snapshot
+data class ScanState(
+    val inputText: String = "",
+    val isAnalyzing: Boolean = false,
+    val result: ScanResult? = null,
+    val error: String? = null
+)
+
+// User actions flowing into the ViewModel
+sealed interface ScanIntent {
+    data class UpdateInput(val text: String) : ScanIntent
+    data object Analyze : ScanIntent
+    data object ClearResult : ScanIntent
+}
+
+// One-shot side effects (navigation, snackbar)
+sealed interface ScanEffect {
+    data class NavigateToSummary(val reportId: Long) : ScanEffect
+    data class ShowError(val message: String) : ScanEffect
+}
+```
+
+ViewModel exposes `StateFlow<State>` and `SharedFlow<Effect>`, consuming `Intent` via a `Channel`.
+
+---
+
+## Risk Scoring (Local — on-device)
+
+Analysis runs entirely on-device using weighted keyword matching against the pasted scan text.
+
+| Score | Level | Color Token | Example Keywords |
+|---|---|---|---|
+| 80–100 | Critical | `riskCritical` | `hardcoded key`, `remote code execution`, `root access` |
+| 60–79 | High | `riskHigh` | `sql injection`, `insecure storage`, `cleartext` |
+| 40–59 | Medium | `riskMedium` | `weak cipher`, `deprecated api`, `exported activity` |
+| 20–39 | Low | `riskLow` | `verbose logging`, `debug flag`, `unprotected broadcast` |
+| 0–19 | Info | `riskInfo` | `certificate pinning missing`, `unused permission` |
+
+---
+
+## Data Flow — Scan Screen
+
+```
+User pastes text
+      ↓
+ScanIntent.Analyze
+      ↓
+ScanViewModel
+      ↓
+AnalyzeScanUseCase   ←── RiskEngine (pure Kotlin, on-device)
+      ↓
+ScanResult (score, level, summary, issues, fixes)
+      ↓
+SaveReportUseCase
+      ↓
+ReportRepositoryImpl → ReportDao → Room
+      ↓
+ScanState.Success → Compose UI renders result card
+      ↓
+ScanEffect.NavigateToSummary(reportId) → NavController
+```
+
+---
+
+## Future: AI Backend Integration
+
+`core:network` is scaffolded as a placeholder. When AI backend integration is added:
+
+1. Add Retrofit + OkHttp to `core:network`
+2. Implement `AiScanApiService` in `core:network`
+3. `core:data` calls the API service inside `AnalyzeScanUseCase` implementation
+4. Fall back to local keyword scoring when the device is offline
+
+Feature modules and domain layer require **zero changes**.

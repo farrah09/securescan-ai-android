@@ -1,36 +1,75 @@
+##############################################
+# Gradle
+##############################################
+.gradle/
+build/
+*/build/
+**/build/
+
+# Keep wrapper — required for reproducible builds
+!gradle/wrapper/gradle-wrapper.jar
+!gradle/wrapper/gradle-wrapper.properties
+!gradlew
+!gradlew.bat
+
+##############################################
+# Android Studio / IntelliJ IDEA
+# Track .idea/ (run configs, code style)
+# but exclude user-specific and generated files
+##############################################
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/tasks/
+.idea/shelf/
+.idea/caches/
+.idea/.gitignore
 *.iml
-.gradle
-/local.properties
-/.idea
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
+*.ipr
+*.iws
+
+##############################################
+# Local configuration (machine-specific)
+##############################################
 local.properties
+local.defaults.properties
 
-# Kotlin build artifacts
+##############################################
+# OS
+##############################################
+.DS_Store
+.DS_Store?
+Thumbs.db
+ehthumbs.db
+
+##############################################
+# Build outputs
+##############################################
+*.apk
+*.aab
+*.ap_
 **/*.class
-**/*.jar
-**/*.apk
-**/*.aab
-**/*.ap_
+out/
+captures/
 
-# Module build dirs
-app/build/
-core/*/build/
-feature/*/build/
-
-# Keystore files (never commit)
+##############################################
+# Signing & secrets — NEVER commit these
+##############################################
 *.jks
 *.keystore
-
-# Google services (add your own, do not commit)
+keystore.properties
+signing.properties
+release.properties
 google-services.json
+secrets.properties
 
-# Project exclude paths
-/app/
-/core/
-/docs/
-/feature/
-/gradle/
+##############################################
+# Generated / NDK
+##############################################
+.externalNativeBuild/
+.cxx/
+*.aar
+
+##############################################
+# Claude Code (local AI tooling — not for repo)
+##############################################
+.claude/
