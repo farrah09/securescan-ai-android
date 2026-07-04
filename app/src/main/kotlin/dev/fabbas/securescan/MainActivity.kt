@@ -5,6 +5,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import dagger.hilt.android.AndroidEntryPoint
+import dev.fabbas.securescan.core.designsystem.theme.SecureScanTheme
+import dev.fabbas.securescan.navigation.AppNavHost
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -12,7 +14,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            // SecureScanTheme + NavHost wired in Commit 5
+            SecureScanTheme {
+                AppNavHost()
+            }
         }
     }
 }

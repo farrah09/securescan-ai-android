@@ -126,6 +126,28 @@ ScanEffect.NavigateToSummary(reportId) → NavController
 
 ---
 
+## Navigation
+
+Navigation is owned entirely by the `app` module. Feature modules expose plain composable functions and receive navigation callbacks as parameters — they have no dependency on `navigation-compose`.
+
+### Route map
+
+| Route | Screen | Bottom tab? |
+|---|---|---|
+| `home` | `HomeScreen` (in `app`) | Yes |
+| `scan` | `NewScanScreen` (`feature:scan`) | Yes |
+| `history` | `HistoryScreen` (`feature:history`) | Yes |
+| `settings` | `SettingsScreen` (`feature:settings`) | Yes |
+| `summary/{reportId}` | `SummaryScreen` (`feature:summary`) | No — reached from Scan or History |
+
+### Key decisions
+
+- `HomeScreen` lives in `app/ui/home` (no `feature:home` module). Rationale: the home screen has no business logic today; extracting to a feature module is a one-step refactor when it does.
+- The bottom `NavigationBar` is hidden when on the `summary/*` route so Summary feels like a focused detail screen.
+- Screen transitions are a subtle `fadeIn + slideInVertically(5%)` defined at the `NavHost` level — no per-screen animation boilerplate.
+
+---
+
 ## Future: AI Backend Integration
 
 `core:network` is scaffolded as a placeholder. When AI backend integration is added:
