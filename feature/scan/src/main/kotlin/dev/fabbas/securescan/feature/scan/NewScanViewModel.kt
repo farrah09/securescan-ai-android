@@ -3,6 +3,8 @@ package dev.fabbas.securescan.feature.scan
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.fabbas.securescan.core.domain.AnalyzeScanTextUseCase
+import dev.fabbas.securescan.core.model.ScanAnalysisResult
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -12,13 +14,18 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class NewScanViewModel @Inject constructor() : ViewModel() {
+class NewScanViewModel @Inject constructor(
+    private val analyzeScanText: AnalyzeScanTextUseCase,
+) : ViewModel() {
 
     private val _state = MutableStateFlow(ScanInputState())
     val state: StateFlow<ScanInputState> = _state.asStateFlow()
 
     private val _effects = Channel<ScanInputEffect>(Channel.BUFFERED)
     val effects = _effects.receiveAsFlow()
+
+    private val _lastResult = MutableStateFlow<ScanAnalysisResult?>(null)
+    val lastResult: StateFlow<ScanAnalysisResult?> = _lastResult.asStateFlow()
 
     fun handleIntent(intent: ScanInputIntent) {
         when (intent) {
@@ -49,13 +56,15 @@ class NewScanViewModel @Inject constructor() : ViewModel() {
 
     private fun onClearInput() {
         _state.value = ScanInputState()
+        _lastResult.value = null
     }
 
     private fun onAnalyze() {
         val current = _state.value
         if (current.phase == ScanInputState.Phase.Valid) {
             viewModelScope.launch {
-                // Analysis added in Commit 5 — navigate with placeholder id
+                val result = analyzeScanText(current.input)
+                _lastResult.value = result
                 _effects.send(ScanInputEffect.NavigateToSummary(reportId = 0L))
             }
         } else {
