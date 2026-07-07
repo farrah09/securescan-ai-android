@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- New Scan screen -->
+    <string name="scan_screen_title">New Scan</string>
+    <string name="scan_screen_subtitle">Paste security findings for an instant risk analysis.</string>
+    <string name="scan_input_label">Security Findings</string>
+    <string name="scan_input_placeholder">Paste MobSF, apktool, jadx, or manual findings here…</string>
+    <string name="scan_action_load_sample">Load sample</string>
+    <string name="scan_action_clear_desc">Clear input</string>
+    <string name="scan_action_analyze">Analyze report</string>
+
+    <!-- Validation errors -->
+    <string name="scan_error_empty_input">Paste your security findings to get started.</string>
+    <string name="scan_error_too_short">Report too short — need at least %1$d characters (%2$d entered).</string>
+
+    <!-- Char count label -->
+    <plurals name="scan_input_char_count">
+        <item quantity="one">1 char</item>
+        <item quantity="other">%d chars</item>
+    </plurals>
+</resources>
