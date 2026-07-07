@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Summary screen -->
+    <string name="summary_screen_title">Scan Summary</string>
+    <string name="summary_action_back_desc">Navigate back</string>
+    <string name="summary_empty_subtitle">Risk breakdown, detected issues, and remediation notes will appear here.</string>
+</resources>

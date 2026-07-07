@@ -7,6 +7,7 @@ import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import dev.fabbas.securescan.core.designsystem.component.EmptyStateContent
 
 @Composable
@@ -17,8 +18,8 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
     ) {
         EmptyStateContent(
             icon = Icons.Outlined.Tune,
-            title = "Settings",
-            subtitle = "Theme preferences, export options,\nand app configuration coming soon.",
+            title = stringResource(R.string.settings_empty_title),
+            subtitle = stringResource(R.string.settings_empty_subtitle),
         )
     }
 }

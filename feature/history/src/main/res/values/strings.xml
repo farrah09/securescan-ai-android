@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- History screen -->
+    <string name="history_empty_title">No Scans Yet</string>
+    <string name="history_empty_subtitle">Your analyzed reports will appear here. Run your first scan to get started.</string>
+</resources>

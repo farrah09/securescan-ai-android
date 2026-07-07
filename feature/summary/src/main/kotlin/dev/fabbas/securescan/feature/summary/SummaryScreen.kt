@@ -15,6 +15,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import dev.fabbas.securescan.core.designsystem.component.EmptyStateContent
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -28,12 +29,12 @@ fun SummaryScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text("Scan Summary") },
+                title = { Text(stringResource(R.string.summary_screen_title)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.summary_action_back_desc),
                         )
                     }
                 },
@@ -48,8 +49,8 @@ fun SummaryScreen(
         ) {
             EmptyStateContent(
                 icon = Icons.Outlined.Assessment,
-                title = "Scan Summary",
-                subtitle = "Risk breakdown, detected issues, and\nremediation notes will appear here.",
+                title = stringResource(R.string.summary_screen_title),
+                subtitle = stringResource(R.string.summary_empty_subtitle),
             )
         }
     }

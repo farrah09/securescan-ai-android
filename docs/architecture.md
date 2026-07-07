@@ -148,6 +148,44 @@ Navigation is owned entirely by the `app` module. Feature modules expose plain c
 
 ---
 
+## String Resources
+
+All user-facing text lives in `res/values/strings.xml`. Hardcoded string literals in composables are a localization bug.
+
+### Ownership rules
+
+| String type | Lives in |
+|---|---|
+| Navigation tab labels | `app/res/values/strings.xml` |
+| Home screen copy | `app/res/values/strings.xml` |
+| Feature screen text, errors, labels | that feature module's `res/values/strings.xml` |
+| Truly reusable design system strings | `core:designsystem/res/values/strings.xml` (rare — prefer passing strings as parameters) |
+
+### What belongs in resources
+
+- Screen titles, subtitles, body copy
+- Button labels and action text
+- Error and validation messages
+- Content descriptions for interactive icons
+- Empty state titles and subtitles
+- Placeholder text
+
+### What does NOT belong in resources
+
+- Route IDs and navigation graph names
+- Enum or constant values
+- Log tags and debug strings
+- Sample/demo data (e.g., `SAMPLE_REPORT`)
+- Test input values
+
+### Accessibility
+
+- Interactive icons (icon-only buttons) **must** have a non-null `contentDescription` from string resources.
+- Decorative icons alongside visible text labels use `contentDescription = null`.
+- Error messages must describe what the user can do next, not just what went wrong.
+
+---
+
 ## Future: AI Backend Integration
 
 `core:network` is scaffolded as a placeholder. When AI backend integration is added:

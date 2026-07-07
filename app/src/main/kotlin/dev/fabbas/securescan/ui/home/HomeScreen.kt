@@ -20,7 +20,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import dev.fabbas.securescan.R
 import dev.fabbas.securescan.core.designsystem.component.SecureScanCard
 import dev.fabbas.securescan.core.designsystem.theme.LocalSpacing
 
@@ -47,13 +49,13 @@ fun HomeScreen(
         )
         Spacer(Modifier.height(spacing.md))
         Text(
-            text = "SecureScan AI",
+            text = stringResource(R.string.app_name),
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.onBackground,
         )
         Spacer(Modifier.height(spacing.xs))
         Text(
-            text = "On-device security analysis for Android findings",
+            text = stringResource(R.string.home_subtitle),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -63,18 +65,18 @@ fun HomeScreen(
         SecureScanCard(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(spacing.cardPadding)) {
                 Text(
-                    text = "What SecureScan does",
+                    text = stringResource(R.string.home_features_title),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Spacer(Modifier.height(spacing.md))
-                FeatureRow("Paste findings from MobSF, apktool, or jadx")
+                FeatureRow(stringResource(R.string.home_feature_paste))
                 Spacer(Modifier.height(spacing.sm))
-                FeatureRow("On-device risk scoring — data never leaves your device")
+                FeatureRow(stringResource(R.string.home_feature_on_device))
                 Spacer(Modifier.height(spacing.sm))
-                FeatureRow("Categorized issues: Critical → Info")
+                FeatureRow(stringResource(R.string.home_feature_categories))
                 Spacer(Modifier.height(spacing.sm))
-                FeatureRow("Actionable remediation notes per finding")
+                FeatureRow(stringResource(R.string.home_feature_remediation))
             }
         }
 
@@ -84,7 +86,7 @@ fun HomeScreen(
             onClick = onStartScan,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text("Start a Scan")
+            Text(stringResource(R.string.home_action_start_scan))
         }
 
         Spacer(Modifier.height(spacing.lg))
@@ -93,7 +95,8 @@ fun HomeScreen(
 
 @Composable
 private fun FeatureRow(text: String) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    val spacing = LocalSpacing.current
+    Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
         Icon(
             imageVector = Icons.Filled.CheckCircle,
             contentDescription = null,

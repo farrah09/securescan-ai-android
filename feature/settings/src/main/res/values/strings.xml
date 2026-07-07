@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings screen -->
+    <string name="settings_empty_title">Settings</string>
+    <string name="settings_empty_subtitle">Theme preferences, export options, and app configuration coming soon.</string>
+</resources>

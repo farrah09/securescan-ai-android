@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -58,10 +59,10 @@ fun AppNavHost(modifier: Modifier = Modifier) {
                                 Icon(
                                     imageVector = if (selected) destination.selectedIcon
                                                   else destination.unselectedIcon,
-                                    contentDescription = destination.label,
+                                    contentDescription = stringResource(destination.labelRes),
                                 )
                             },
-                            label = { Text(destination.label) },
+                            label = { Text(stringResource(destination.labelRes)) },
                         )
                     }
                 }

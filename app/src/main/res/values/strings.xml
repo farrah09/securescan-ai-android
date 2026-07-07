@@ -1,4 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">SecureScan AI</string>
+
+    <!-- Bottom navigation labels -->
+    <string name="nav_label_home">Home</string>
+    <string name="nav_label_scan">Scan</string>
+    <string name="nav_label_history">History</string>
+    <string name="nav_label_settings">Settings</string>
+
+    <!-- Home screen -->
+    <string name="home_subtitle">On-device security analysis for Android findings</string>
+    <string name="home_features_title">What SecureScan does</string>
+    <string name="home_feature_paste">Paste findings from MobSF, apktool, or jadx</string>
+    <string name="home_feature_on_device">On-device risk scoring — data never leaves your device</string>
+    <string name="home_feature_categories">Categorized issues: Critical → Info</string>
+    <string name="home_feature_remediation">Actionable remediation notes per finding</string>
+    <string name="home_action_start_scan">Start a scan</string>
 </resources>

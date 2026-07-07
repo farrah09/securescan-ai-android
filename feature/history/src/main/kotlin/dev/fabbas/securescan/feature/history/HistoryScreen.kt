@@ -7,6 +7,7 @@ import androidx.compose.material.icons.outlined.History
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import dev.fabbas.securescan.core.designsystem.component.EmptyStateContent
 
 @Composable
@@ -20,8 +21,8 @@ fun HistoryScreen(
     ) {
         EmptyStateContent(
             icon = Icons.Outlined.History,
-            title = "No Scans Yet",
-            subtitle = "Your analyzed reports will appear here.\nRun your first scan to get started.",
+            title = stringResource(R.string.history_empty_title),
+            subtitle = stringResource(R.string.history_empty_subtitle),
         )
     }
 }
