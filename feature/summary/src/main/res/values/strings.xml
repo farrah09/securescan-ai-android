@@ -9,6 +9,16 @@
     <string name="summary_out_of_100">/ 100</string>
     <string name="summary_severity_label">Severity</string>
 
+    <!-- Score gauge accessibility (read by TalkBack instead of raw numbers) -->
+    <string name="summary_score_accessibility">Risk score: %1$d out of 100. Severity: %2$s.</string>
+
+    <!-- Verdict paragraph — one per severity tier -->
+    <string name="summary_verdict_critical">Critical vulnerabilities detected. Immediate remediation required before this build is deployed.</string>
+    <string name="summary_verdict_high">High-severity risks found. Address these issues before releasing to production.</string>
+    <string name="summary_verdict_medium">Moderate risks identified. Review and resolve findings to reach production readiness.</string>
+    <string name="summary_verdict_low">Minor risks noted. No immediate action required — address findings in the next release cycle.</string>
+    <string name="summary_verdict_info">No significant security findings detected. Application security posture looks good.</string>
+
     <!-- Section headers -->
     <string name="summary_issues_title">Detected Issues</string>
     <string name="summary_fixes_title">Recommended Fixes</string>
