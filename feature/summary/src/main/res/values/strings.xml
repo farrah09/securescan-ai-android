@@ -1,7 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Summary screen -->
+    <!-- Summary screen — top bar -->
     <string name="summary_screen_title">Scan Summary</string>
     <string name="summary_action_back_desc">Navigate back</string>
+
+    <!-- Score header card -->
+    <string name="summary_score_label">Risk Score</string>
+    <string name="summary_out_of_100">/ 100</string>
+    <string name="summary_severity_label">Severity</string>
+
+    <!-- Section headers -->
+    <string name="summary_issues_title">Detected Issues</string>
+    <string name="summary_fixes_title">Recommended Fixes</string>
+    <string name="summary_checklist_title">Security Checklist</string>
+
+    <!-- Checklist item accessibility -->
+    <string name="summary_checklist_pass_desc">Passed</string>
+    <string name="summary_checklist_fail_desc">Failed</string>
+
+    <!-- Empty states -->
+    <string name="summary_no_result_title">No Analysis Available</string>
+    <string name="summary_no_result_subtitle">Run a scan from the Scan tab to see your results here.</string>
     <string name="summary_empty_subtitle">Risk breakdown, detected issues, and remediation notes will appear here.</string>
+
+    <!-- Empty list states -->
+    <string name="summary_no_issues">No issues detected.</string>
+    <string name="summary_no_fixes">No fixes required.</string>
 </resources>
