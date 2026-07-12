@@ -36,4 +36,24 @@
     <!-- Empty list states -->
     <string name="summary_no_issues">No issues detected.</string>
     <string name="summary_no_fixes">No fixes required.</string>
+
+    <!-- Issue detail cards — expand/collapse action labels (TalkBack) -->
+    <string name="summary_issue_expand_label">Show issue details</string>
+    <string name="summary_issue_collapse_label">Hide issue details</string>
+
+    <!-- Issue detail cards — action guidance per severity, shown when expanded -->
+    <string name="summary_issue_action_critical">Fix immediately — exploitable with severe impact.</string>
+    <string name="summary_issue_action_high">Fix before the next release.</string>
+    <string name="summary_issue_action_medium">Plan a fix in an upcoming release cycle.</string>
+    <string name="summary_issue_action_low">Track and resolve when convenient.</string>
+    <string name="summary_issue_action_info">No action required.</string>
+
+    <!-- Recommended fix cards -->
+    <string name="summary_fix_priority_desc">Priority %1$d</string>
+
+    <!-- Checklist summary line -->
+    <string name="summary_checklist_passed_count">%1$d of %2$d checks passed</string>
+
+    <!-- Bottom action -->
+    <string name="summary_action_analyze_another">Analyze Another Report</string>
 </resources>

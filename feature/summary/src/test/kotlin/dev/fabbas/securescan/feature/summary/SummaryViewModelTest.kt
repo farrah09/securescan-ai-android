@@ -2,6 +2,9 @@ package dev.fabbas.securescan.feature.summary
 
 import dev.fabbas.securescan.core.domain.AnalyzeScanTextUseCase
 import dev.fabbas.securescan.core.domain.ScanResultStore
+import dev.fabbas.securescan.core.model.DetectedIssue
+import dev.fabbas.securescan.core.model.RiskSeverity
+import dev.fabbas.securescan.core.model.ScanAnalysisResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -77,6 +80,38 @@ class SummaryViewModelTest {
         store.clear()
 
         assertEquals(SummaryUiState.NoResult, vm.uiState.value)
+    }
+
+    @Test
+    fun uiState_ordersDetectedIssuesBySeverity() {
+        val store = ScanResultStore()
+        store.store(
+            ScanAnalysisResult(
+                score = 65,
+                severity = RiskSeverity.HIGH,
+                detectedIssues = listOf(
+                    DetectedIssue("Low issue", "desc", RiskSeverity.LOW),
+                    DetectedIssue("Critical issue", "desc", RiskSeverity.CRITICAL),
+                    DetectedIssue("Medium issue", "desc", RiskSeverity.MEDIUM),
+                    DetectedIssue("High issue", "desc", RiskSeverity.HIGH),
+                ),
+                recommendedFixes = emptyList(),
+                checklist = emptyList(),
+            ),
+        )
+
+        val vm = SummaryViewModel(store)
+        val issues = (vm.uiState.value as SummaryUiState.Success).result.detectedIssues
+
+        assertEquals(
+            listOf(
+                RiskSeverity.CRITICAL,
+                RiskSeverity.HIGH,
+                RiskSeverity.MEDIUM,
+                RiskSeverity.LOW,
+            ),
+            issues.map { it.severity },
+        )
     }
 
     @Test

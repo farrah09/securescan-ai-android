@@ -55,6 +55,12 @@ Container variants (`riskCriticalContainer`, etc.) are provided for badge backgr
 - Use `AnimatedVisibility(enter = fadeIn + slideInVertically { it / 6 })` for staggered card entrances — `slideInVertically` translates without affecting layout, so `LazyColumn` spacing stays stable.
 - Stagger multi-section screens in phases (`var phase: Int`) driven by a single `LaunchedEffect(Unit)` with `delay()` between phases. This keeps state minimal and timing declarative.
 
+### Expandable detail cards
+
+- Toggle state: `rememberSaveable { mutableStateOf(false) }` inside the card — combined with a stable `LazyColumn` item key, expansion survives rotation and scrolling.
+- Height change: `Modifier.animateContentSize(tween(220, FastOutSlowInEasing))` on the card's content container — no `AnimatedVisibility` needed for the extra text.
+- Chevron: `Icons.Outlined.ExpandMore` rotated 0° → 180° via `animateFloatAsState` + `graphicsLayer { rotationZ }`. The chevron is decorative (`contentDescription = null`); the toggle action is announced through `clickable(onClickLabel = …)`.
+
 ### Score gauge (arc meter)
 
 Drawn with `Canvas` + `drawArc` on a 200 dp bounding box:

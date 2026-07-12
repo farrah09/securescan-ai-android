@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,23 +23,18 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Assessment
-import androidx.compose.material.icons.outlined.Cancel
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.LightbulbCircle
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -53,30 +47,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import dev.fabbas.securescan.core.designsystem.component.EmptyStateContent
 import dev.fabbas.securescan.core.designsystem.component.SecureScanCard
 import dev.fabbas.securescan.core.designsystem.theme.LocalSpacing
 import dev.fabbas.securescan.core.designsystem.theme.RiskLevel
-import dev.fabbas.securescan.core.designsystem.theme.containerColor
-import dev.fabbas.securescan.core.designsystem.theme.contentColor
 import dev.fabbas.securescan.core.designsystem.theme.indicatorColor
-import dev.fabbas.securescan.core.model.DetectedIssue
-import dev.fabbas.securescan.core.model.RecommendedFix
 import dev.fabbas.securescan.core.model.RiskSeverity
 import dev.fabbas.securescan.core.model.ScanAnalysisResult
-import dev.fabbas.securescan.core.model.SecurityChecklistItem
 import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -84,6 +72,7 @@ import kotlinx.coroutines.delay
 fun SummaryScreen(
     reportId: Long,
     onNavigateBack: () -> Unit,
+    onAnalyzeAnother: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SummaryViewModel = hiltViewModel(),
 ) {
@@ -108,6 +97,7 @@ fun SummaryScreen(
         when (val state = uiState) {
             is SummaryUiState.Success -> SummaryContent(
                 result = state.result,
+                onAnalyzeAnother = onAnalyzeAnother,
                 innerPadding = innerPadding,
             )
             SummaryUiState.NoResult -> Box(
@@ -129,6 +119,7 @@ fun SummaryScreen(
 @Composable
 private fun SummaryContent(
     result: ScanAnalysisResult,
+    onAnalyzeAnother: () -> Unit,
     innerPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
@@ -178,7 +169,7 @@ private fun SummaryContent(
             }
             items(result.detectedIssues, key = { it.title }) { issue ->
                 AnimatedVisibility(visible = phase >= 3, enter = enterSpec) {
-                    IssueCard(issue = issue)
+                    IssueDetailCard(issue = issue)
                 }
             }
         }
@@ -189,9 +180,9 @@ private fun SummaryContent(
                     SectionHeader(stringResource(R.string.summary_fixes_title))
                 }
             }
-            items(result.recommendedFixes, key = { it.title }) { fix ->
+            itemsIndexed(result.recommendedFixes, key = { _, fix -> fix.title }) { index, fix ->
                 AnimatedVisibility(visible = phase >= 4, enter = enterSpec) {
-                    FixCard(fix = fix)
+                    RecommendedFixCard(fix = fix, priority = index + 1)
                 }
             }
         }
@@ -204,6 +195,17 @@ private fun SummaryContent(
         item {
             AnimatedVisibility(visible = phase >= 4, enter = enterSpec) {
                 ChecklistCard(items = result.checklist)
+            }
+        }
+
+        item {
+            AnimatedVisibility(visible = phase >= 4, enter = enterSpec) {
+                Button(
+                    onClick = onAnalyzeAnother,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(stringResource(R.string.summary_action_analyze_another))
+                }
             }
         }
 
@@ -369,120 +371,6 @@ private fun VerdictCard(
 }
 
 @Composable
-private fun IssueCard(
-    issue: DetectedIssue,
-    modifier: Modifier = Modifier,
-) {
-    val spacing = LocalSpacing.current
-
-    SecureScanCard(modifier = modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(spacing.cardPadding)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = issue.title,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f),
-                )
-                Spacer(Modifier.width(spacing.sm))
-                SeverityBadge(riskLevel = issue.severity.toRiskLevel(), large = false)
-            }
-            Spacer(Modifier.height(spacing.xs))
-            Text(
-                text = issue.description,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
-}
-
-@Composable
-private fun FixCard(
-    fix: RecommendedFix,
-    modifier: Modifier = Modifier,
-) {
-    val spacing = LocalSpacing.current
-
-    SecureScanCard(modifier = modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.padding(spacing.cardPadding),
-            verticalAlignment = Alignment.Top,
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.LightbulbCircle,
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-                tint = MaterialTheme.colorScheme.primary,
-            )
-            Spacer(Modifier.width(spacing.sm))
-            Column {
-                Text(
-                    text = fix.title,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Spacer(Modifier.height(spacing.xs))
-                Text(
-                    text = fix.description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ChecklistCard(
-    items: List<SecurityChecklistItem>,
-    modifier: Modifier = Modifier,
-) {
-    val spacing = LocalSpacing.current
-
-    SecureScanCard(modifier = modifier.fillMaxWidth()) {
-        Column {
-            items.forEachIndexed { index, item ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = spacing.cardPadding, vertical = spacing.sm),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        imageVector = if (item.passed) Icons.Outlined.CheckCircle
-                                      else Icons.Outlined.Cancel,
-                        contentDescription = if (item.passed)
-                            stringResource(R.string.summary_checklist_pass_desc)
-                        else
-                            stringResource(R.string.summary_checklist_fail_desc),
-                        modifier = Modifier.size(18.dp),
-                        tint = if (item.passed) MaterialTheme.colorScheme.primary
-                               else MaterialTheme.colorScheme.error,
-                    )
-                    Spacer(Modifier.width(spacing.sm))
-                    Text(
-                        text = item.label,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (item.passed) MaterialTheme.colorScheme.onSurface
-                                else MaterialTheme.colorScheme.error,
-                    )
-                }
-                if (index < items.lastIndex) {
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                }
-            }
-        }
-    }
-}
-
-@Composable
 private fun SectionHeader(
     title: String,
     modifier: Modifier = Modifier,
@@ -493,38 +381,6 @@ private fun SectionHeader(
         color = MaterialTheme.colorScheme.onBackground,
         modifier = modifier,
     )
-}
-
-@Composable
-private fun SeverityBadge(
-    riskLevel: RiskLevel,
-    large: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(50),
-        color = riskLevel.containerColor(),
-    ) {
-        Text(
-            text = riskLevel.label,
-            style = if (large) MaterialTheme.typography.labelLarge
-                    else MaterialTheme.typography.labelSmall,
-            color = riskLevel.contentColor(),
-            modifier = Modifier.padding(
-                horizontal = if (large) 12.dp else 8.dp,
-                vertical = if (large) 6.dp else 3.dp,
-            ),
-        )
-    }
-}
-
-private fun RiskSeverity.toRiskLevel(): RiskLevel = when (this) {
-    RiskSeverity.CRITICAL -> RiskLevel.CRITICAL
-    RiskSeverity.HIGH     -> RiskLevel.HIGH
-    RiskSeverity.MEDIUM   -> RiskLevel.MEDIUM
-    RiskSeverity.LOW      -> RiskLevel.LOW
-    RiskSeverity.INFO     -> RiskLevel.INFO
 }
 
 @Composable
