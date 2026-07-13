@@ -2,40 +2,30 @@ package dev.fabbas.securescan.feature.scan
 
 import dev.fabbas.securescan.core.domain.AnalyzeScanTextUseCase
 import dev.fabbas.securescan.core.domain.ScanResultStore
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class NewScanViewModelTest {
 
-    private val testDispatcher = UnconfinedTestDispatcher()
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
     private lateinit var useCase: AnalyzeScanTextUseCase
     private lateinit var resultStore: ScanResultStore
     private lateinit var viewModel: NewScanViewModel
 
     @Before
     fun setUp() {
-        Dispatchers.setMain(testDispatcher)
         useCase = AnalyzeScanTextUseCase()
         resultStore = ScanResultStore()
         viewModel = NewScanViewModel(useCase, resultStore)
-    }
-
-    @After
-    fun tearDown() {
-        Dispatchers.resetMain()
     }
 
     // -- Initial state ----------------------------------------------------------------------
@@ -117,6 +107,35 @@ class NewScanViewModelTest {
     fun analyze_withInvalidInput_doesNotWriteToStore() = runTest {
         viewModel.handleIntent(ScanInputIntent.Analyze)
         assertNull(resultStore.current.value)
+    }
+
+    @Test
+    fun analyze_storedResultMatchesEngineOutputForSameInput() = runTest {
+        val input = "insecure storage of session data detected, cleartext traffic enabled " +
+            "on all debug endpoints of the release candidate build"
+        viewModel.handleIntent(ScanInputIntent.UpdateInput(input))
+        viewModel.handleIntent(ScanInputIntent.Analyze)
+
+        // The store must carry the engine output unmodified — the Summary feature
+        // depends on this seam for its data
+        assertEquals(useCase(input), resultStore.current.value)
+    }
+
+    @Test
+    fun analyze_secondRun_overwritesPreviousResult() = runTest {
+        val criticalInput = "frida detected on device " + "x".repeat(ScanInputValidator.MIN_CHARS)
+        viewModel.handleIntent(ScanInputIntent.UpdateInput(criticalInput))
+        viewModel.handleIntent(ScanInputIntent.Analyze)
+        val firstScore = resultStore.current.value!!.score
+
+        val lowInput = "logging enabled in build " + "x".repeat(ScanInputValidator.MIN_CHARS)
+        viewModel.handleIntent(ScanInputIntent.UpdateInput(lowInput))
+        viewModel.handleIntent(ScanInputIntent.Analyze)
+
+        val second = resultStore.current.value
+        assertNotNull(second)
+        assertEquals(useCase(lowInput), second)
+        assertTrue(second!!.score < firstScore)
     }
 
     // -- Load sample ------------------------------------------------------------------------

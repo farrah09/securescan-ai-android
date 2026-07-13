@@ -5,33 +5,18 @@ import dev.fabbas.securescan.core.domain.ScanResultStore
 import dev.fabbas.securescan.core.model.DetectedIssue
 import dev.fabbas.securescan.core.model.RiskSeverity
 import dev.fabbas.securescan.core.model.ScanAnalysisResult
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class SummaryViewModelTest {
 
-    private val testDispatcher = UnconfinedTestDispatcher()
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
     private val analyzeUseCase = AnalyzeScanTextUseCase()
-
-    @Before
-    fun setUp() {
-        Dispatchers.setMain(testDispatcher)
-    }
-
-    @After
-    fun tearDown() {
-        Dispatchers.resetMain()
-    }
 
     @Test
     fun uiState_withNoStoredResult_isNoResult() {
@@ -112,6 +97,65 @@ class SummaryViewModelTest {
             ),
             issues.map { it.severity },
         )
+    }
+
+    @Test
+    fun successState_forCleanReport_hasNoIssuesOrFixesAndAllChecksPass() {
+        val store = ScanResultStore()
+        store.store(analyzeUseCase("routine build log, nothing suspicious found by tooling"))
+
+        val vm = SummaryViewModel(store)
+        val result = (vm.uiState.value as SummaryUiState.Success).result
+
+        assertEquals(0, result.score)
+        assertEquals(RiskSeverity.INFO, result.severity)
+        assertTrue(result.detectedIssues.isEmpty())
+        assertTrue(result.recommendedFixes.isEmpty())
+        assertTrue(result.checklist.all { it.passed })
+    }
+
+    @Test
+    fun uiState_preservesRecommendedFixOrderForPriorityNumbering() {
+        // The UI derives each fix's priority number from its list position,
+        // so the state mapping must not reorder fixes
+        val store = ScanResultStore()
+        val result = analyzeUseCase("backup allowed\ninsecure storage\nfrida detected")
+        store.store(result)
+
+        val vm = SummaryViewModel(store)
+        val mapped = (vm.uiState.value as SummaryUiState.Success).result
+
+        assertEquals(result.recommendedFixes, mapped.recommendedFixes)
+    }
+
+    @Test
+    fun realisticReport_producesCompleteSummaryState() {
+        val store = ScanResultStore()
+        // frida (+30) + insecure storage (+20) + missing obfuscation (+10) = 60 → HIGH
+        store.store(
+            analyzeUseCase(
+                """
+                Mobile security scan output:
+                - Frida server detected on port 27042
+                - SharedPreferences insecure storage of session data
+                - minifyEnabled false, missing obfuscation
+                """.trimIndent(),
+            ),
+        )
+
+        val vm = SummaryViewModel(store)
+        val result = (vm.uiState.value as SummaryUiState.Success).result
+
+        assertEquals(60, result.score)
+        assertEquals(RiskSeverity.HIGH, result.severity)
+        assertEquals(
+            listOf(RiskSeverity.CRITICAL, RiskSeverity.HIGH, RiskSeverity.MEDIUM),
+            result.detectedIssues.map { it.severity },
+        )
+        assertEquals(3, result.recommendedFixes.size)
+        // frida fails anti-tampering, insecure storage fails encrypted storage,
+        // missing obfuscation fails code obfuscation — the other 5 checks pass
+        assertEquals(5, result.checklist.count { it.passed })
     }
 
     @Test

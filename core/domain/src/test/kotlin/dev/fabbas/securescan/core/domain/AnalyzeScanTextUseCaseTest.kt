@@ -211,6 +211,102 @@ class AnalyzeScanTextUseCaseTest {
         }
     }
 
+    // -- Output ordering ----------------------------------------------------------------------
+    // The Summary UI numbers recommended fixes by list position ("fix this first"), so the
+    // engine's severity-first output order is a contract, not an implementation detail.
+
+    @Test
+    fun detectedIssues_emittedMostSevereFirst_regardlessOfTextOrder() {
+        // Signals appear in the input in reverse severity order
+        val result = useCase("backup allowed\nweak encryption\ninsecure storage\nfrida detected")
+
+        val severities = result.detectedIssues.map { it.severity }
+        assertEquals(
+            listOf(RiskSeverity.CRITICAL, RiskSeverity.HIGH, RiskSeverity.MEDIUM, RiskSeverity.LOW),
+            severities,
+        )
+    }
+
+    @Test
+    fun recommendedFixes_emittedInSeverityOrder_forPriorityDisplay() {
+        val result = useCase("backup allowed\nweak encryption\ninsecure storage\nfrida detected")
+
+        val fixTitles = result.recommendedFixes.map { it.title }
+        assertEquals(
+            listOf(
+                "Add anti-tampering and runtime integrity checks",
+                "Use Android EncryptedSharedPreferences or EncryptedFile",
+                "Replace weak algorithms with AES-GCM or ChaCha20",
+                "Disable or restrict Android backup",
+            ),
+            fixTitles,
+        )
+    }
+
+    // -- Checklist precision ------------------------------------------------------------------
+
+    @Test
+    fun singleSignal_failsExactlyOneChecklistItem() {
+        val result = useCase("insecure storage found in shared preferences")
+
+        val failed = result.checklist.filter { !it.passed }
+        assertEquals(1, failed.size)
+        assertEquals("Encrypted data storage", failed.first().label)
+    }
+
+    @Test
+    fun missingCertificatePinning_alsoFailsPinningChecklistItem() {
+        // The pinning checklist item is driven by two distinct keywords;
+        // "ssl pinning bypass" is tested above, this covers the second path
+        val result = useCase("missing certificate pinning in the network layer")
+
+        val item = result.checklist.find { "pinning" in it.label.lowercase() }
+        assertNotNull(item)
+        assertFalse(item!!.passed)
+    }
+
+    // -- Severity/score consistency -----------------------------------------------------------
+
+    @Test
+    fun severityAlwaysMatchesScoreTier() {
+        listOf(
+            "",
+            "backup allowed",
+            "exported activity\noutdated dependency",
+            "insecure storage\ncleartext traffic enabled\nrooted device",
+            "frida\nobjection\nxposed\nssl pinning bypass",
+        ).forEach { input ->
+            val result = useCase(input)
+            assertEquals(
+                "severity must match fromScore(${result.score}) for input: \"$input\"",
+                RiskSeverity.fromScore(result.score),
+                result.severity,
+            )
+        }
+    }
+
+    // -- Realistic report ---------------------------------------------------------------------
+
+    @Test
+    fun realisticMixedReport_producesExactExpectedScore() {
+        // hardcoded api key (+30) + cleartext traffic enabled (+20)
+        // + missing obfuscation (+10) + logging enabled (+5) = 65 → HIGH
+        val report = """
+            Static analysis of release build 2.4.1:
+            - Found hardcoded API key in BuildConfig
+            - cleartext traffic enabled via android:usesCleartextTraffic
+            - R8 disabled, missing obfuscation of source
+            - verbose logging enabled in production variant
+        """.trimIndent()
+
+        val result = useCase(report)
+
+        assertEquals(65, result.score)
+        assertEquals(RiskSeverity.HIGH, result.severity)
+        assertEquals(4, result.detectedIssues.size)
+        assertEquals(4, result.recommendedFixes.size)
+    }
+
     // -- Case sensitivity -------------------------------------------------------------------
 
     @Test
