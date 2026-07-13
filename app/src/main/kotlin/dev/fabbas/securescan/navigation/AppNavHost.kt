@@ -110,6 +110,7 @@ fun AppNavHost(modifier: Modifier = Modifier) {
                 SummaryScreen(
                     reportId = reportId,
                     onNavigateBack = { navController.popBackStack() },
+                    onAnalyzeAnother = { navigateToTopLevel(TopLevelDestination.SCAN) },
                 )
             }
         }

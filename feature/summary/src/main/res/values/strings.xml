@@ -1,7 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Summary screen -->
+    <!-- Summary screen — top bar -->
     <string name="summary_screen_title">Scan Summary</string>
     <string name="summary_action_back_desc">Navigate back</string>
+
+    <!-- Score header card -->
+    <string name="summary_score_label">Risk Score</string>
+    <string name="summary_out_of_100">/ 100</string>
+    <string name="summary_severity_label">Severity</string>
+
+    <!-- Score gauge accessibility (read by TalkBack instead of raw numbers) -->
+    <string name="summary_score_accessibility">Risk score: %1$d out of 100. Severity: %2$s.</string>
+
+    <!-- Verdict paragraph — one per severity tier -->
+    <string name="summary_verdict_critical">Critical vulnerabilities detected. Immediate remediation required before this build is deployed.</string>
+    <string name="summary_verdict_high">High-severity risks found. Address these issues before releasing to production.</string>
+    <string name="summary_verdict_medium">Moderate risks identified. Review and resolve findings to reach production readiness.</string>
+    <string name="summary_verdict_low">Minor risks noted. No immediate action required — address findings in the next release cycle.</string>
+    <string name="summary_verdict_info">No significant security findings detected. Application security posture looks good.</string>
+
+    <!-- Section headers -->
+    <string name="summary_issues_title">Detected Issues</string>
+    <string name="summary_fixes_title">Recommended Fixes</string>
+    <string name="summary_checklist_title">Security Checklist</string>
+
+    <!-- Checklist item accessibility -->
+    <string name="summary_checklist_pass_desc">Passed</string>
+    <string name="summary_checklist_fail_desc">Failed</string>
+
+    <!-- Empty states -->
+    <string name="summary_no_result_title">No Analysis Available</string>
+    <string name="summary_no_result_subtitle">Run a scan from the Scan tab to see your results here.</string>
     <string name="summary_empty_subtitle">Risk breakdown, detected issues, and remediation notes will appear here.</string>
+
+    <!-- Empty list states -->
+    <string name="summary_no_issues">No issues detected.</string>
+    <string name="summary_no_fixes">No fixes required.</string>
+
+    <!-- Issue detail cards — expand/collapse action labels (TalkBack) -->
+    <string name="summary_issue_expand_label">Show issue details</string>
+    <string name="summary_issue_collapse_label">Hide issue details</string>
+
+    <!-- Issue detail cards — action guidance per severity, shown when expanded -->
+    <string name="summary_issue_action_critical">Fix immediately — exploitable with severe impact.</string>
+    <string name="summary_issue_action_high">Fix before the next release.</string>
+    <string name="summary_issue_action_medium">Plan a fix in an upcoming release cycle.</string>
+    <string name="summary_issue_action_low">Track and resolve when convenient.</string>
+    <string name="summary_issue_action_info">No action required.</string>
+
+    <!-- Recommended fix cards -->
+    <string name="summary_fix_priority_desc">Priority %1$d</string>
+
+    <!-- Checklist summary line -->
+    <string name="summary_checklist_passed_count">%1$d of %2$d checks passed</string>
+
+    <!-- Bottom action -->
+    <string name="summary_action_analyze_another">Analyze Another Report</string>
 </resources>

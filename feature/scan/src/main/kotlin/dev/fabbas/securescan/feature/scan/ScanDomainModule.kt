@@ -5,6 +5,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dev.fabbas.securescan.core.domain.AnalyzeScanTextUseCase
+import dev.fabbas.securescan.core.domain.ScanResultStore
 import javax.inject.Singleton
 
 @Module
@@ -14,4 +15,8 @@ object ScanDomainModule {
     @Provides
     @Singleton
     fun provideAnalyzeScanTextUseCase(): AnalyzeScanTextUseCase = AnalyzeScanTextUseCase()
+
+    @Provides
+    @Singleton
+    fun provideScanResultStore(): ScanResultStore = ScanResultStore()
 }

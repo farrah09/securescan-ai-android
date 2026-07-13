@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.fabbas.securescan.core.domain.AnalyzeScanTextUseCase
-import dev.fabbas.securescan.core.model.ScanAnalysisResult
+import dev.fabbas.securescan.core.domain.ScanResultStore
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,6 +16,7 @@ import javax.inject.Inject
 @HiltViewModel
 class NewScanViewModel @Inject constructor(
     private val analyzeScanText: AnalyzeScanTextUseCase,
+    private val resultStore: ScanResultStore,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ScanInputState())
@@ -23,9 +24,6 @@ class NewScanViewModel @Inject constructor(
 
     private val _effects = Channel<ScanInputEffect>(Channel.BUFFERED)
     val effects = _effects.receiveAsFlow()
-
-    private val _lastResult = MutableStateFlow<ScanAnalysisResult?>(null)
-    val lastResult: StateFlow<ScanAnalysisResult?> = _lastResult.asStateFlow()
 
     fun handleIntent(intent: ScanInputIntent) {
         when (intent) {
@@ -56,7 +54,7 @@ class NewScanViewModel @Inject constructor(
 
     private fun onClearInput() {
         _state.value = ScanInputState()
-        _lastResult.value = null
+        resultStore.clear()
     }
 
     private fun onAnalyze() {
@@ -64,7 +62,7 @@ class NewScanViewModel @Inject constructor(
         if (current.phase == ScanInputState.Phase.Valid) {
             viewModelScope.launch {
                 val result = analyzeScanText(current.input)
-                _lastResult.value = result
+                resultStore.store(result)
                 _effects.send(ScanInputEffect.NavigateToSummary(reportId = 0L))
             }
         } else {
